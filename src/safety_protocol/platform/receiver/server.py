@@ -229,7 +229,7 @@ class Receiver:
     # -- routing -------------------------------------------------------
     def dispatch(self, method: str, path: str, query: dict,
                  api_key: str, body: dict) -> tuple[int, dict]:
-        if path == "/v1/health" and method == "GET":
+        if path == "/v1/health" and method in ("GET", "HEAD"):
             return 200, {"status": "ok", "time": _now()}
         if path == "/v1/events" and method == "POST":
             return self.ingest(api_key, body)
@@ -269,7 +269,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _api_key(self) -> str:
         auth = self.headers.get("Authorization", "")
@@ -296,6 +297,9 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self._route("GET")
+
+    def do_HEAD(self):
+        self._route("HEAD")
 
     def do_POST(self):
         self._route("POST")

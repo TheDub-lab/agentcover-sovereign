@@ -73,6 +73,13 @@ def test_health_is_public():
     assert body["time"]
 
 
+def test_health_accepts_head():
+    rx = make_receiver()
+    code, body = rx.dispatch("HEAD", "/v1/health", {}, "", {})
+    assert code == 200
+    assert body["status"] == "ok"
+
+
 def test_create_agent_returns_key_once_and_stores_hash():
     rx = make_receiver()
     api_key = make_agent(rx)
