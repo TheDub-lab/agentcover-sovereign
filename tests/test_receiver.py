@@ -65,6 +65,14 @@ def test_admin_requires_admin_key():
     assert rx.dispatch("POST", "/v1/admin/agents", {}, "", {"agent_id": "a"})[0] == 401
 
 
+def test_health_is_public():
+    rx = make_receiver()
+    code, body = rx.dispatch("GET", "/v1/health", {}, "", {})
+    assert code == 200
+    assert body["status"] == "ok"
+    assert body["time"]
+
+
 def test_create_agent_returns_key_once_and_stores_hash():
     rx = make_receiver()
     api_key = make_agent(rx)

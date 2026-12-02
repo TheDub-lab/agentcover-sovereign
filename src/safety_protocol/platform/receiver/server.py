@@ -5,6 +5,7 @@ Log receiver — the third-party evidence endpoint.
 
 Endpoints (v1):
 
+  GET  /v1/health                 liveness probe (no auth)
   POST /v1/events                 ingest a batch (max 100 events)
   POST /v1/heartbeat              liveness + head for one agent
   GET  /v1/agents/{id}/events     query stored events
@@ -228,6 +229,8 @@ class Receiver:
     # -- routing -------------------------------------------------------
     def dispatch(self, method: str, path: str, query: dict,
                  api_key: str, body: dict) -> tuple[int, dict]:
+        if path == "/v1/health" and method == "GET":
+            return 200, {"status": "ok", "time": _now()}
         if path == "/v1/events" and method == "POST":
             return self.ingest(api_key, body)
         if path == "/v1/heartbeat" and method == "POST":
